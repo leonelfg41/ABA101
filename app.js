@@ -21,7 +21,6 @@ function getValue(data, name) {
 }
 
 function generateNote(data) {
-  const heading = ['Nota de sesión ABA'];
   const details = [];
   const client = getValue(data, 'client');
   const date = getValue(data, 'date');
@@ -32,7 +31,7 @@ function generateNote(data) {
   if (client) details.push(`Cliente (iniciales): ${client}`);
   if (date) {
     const [year, month, day] = date.split('-');
-    details.push(`Fecha: ${month}/${day}/${year}`);
+    details.push(`Fecha: ${day}/${month}/${year}`);
   }
   if (duration) details.push(`Duración: ${duration} minutos`);
   if (setting) details.push(`Entorno: ${setting}`);
@@ -43,7 +42,15 @@ function generateNote(data) {
     .filter(([, value]) => value)
     .map(([label, value]) => `${label}:\n${value}`);
 
-  return [heading.join(''), details.join('\n'), ...content].filter(Boolean).join('\n\n');
+  if (!client && !duration && !setting && !attendees && !content.length) return '';
+  return ['Nota de sesión ABA', details.join('\n'), ...content].filter(Boolean).join('\n\n');
+}
+
+function getLocalDate() {
+  const date = new Date();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
 }
 
 form.addEventListener('submit', (event) => {
@@ -76,7 +83,7 @@ document.querySelector('#clear-button').addEventListener('click', () => {
   output.value = '';
   copyButton.disabled = true;
   statusMessage.textContent = 'Formulario y borrador limpiados.';
-  form.elements.date.value = new Date().toISOString().slice(0, 10);
+  form.elements.date.value = getLocalDate();
 });
 
-form.elements.date.value = new Date().toISOString().slice(0, 10);
+form.elements.date.value = getLocalDate();
